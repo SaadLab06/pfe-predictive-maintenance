@@ -1,0 +1,223 @@
+{
+  "title": "ADXL345 Predictive Maintenance",
+  "tags": ["pfe", "vibration", "predictive-maintenance"],
+  "timezone": "browser",
+  "refresh": "5m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "RMS Vibration",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "influxdb" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "g",
+          "custom": { "lineWidth": 2, "fillOpacity": 10, "gradientMode": "scheme", "spanNulls": false }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT time, rms FROM vibration_features WHERE time >= now() - interval '24 hours' ORDER BY time",
+          "refId": "A",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Dominant Frequency",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "influxdb" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "orange" },
+          "unit": "Hz",
+          "custom": { "lineWidth": 2, "fillOpacity": 10, "gradientMode": "scheme", "spanNulls": false }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT time, dominant_freq FROM vibration_features WHERE time >= now() - interval '24 hours' ORDER BY time",
+          "refId": "A",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Energy",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "influxdb" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "red" },
+          "custom": { "lineWidth": 2, "fillOpacity": 10, "gradientMode": "scheme", "spanNulls": false }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT time, energy FROM vibration_features WHERE time >= now() - interval '24 hours' ORDER BY time",
+          "refId": "A",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Peak Vibration (X, Y, Z)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "datasource": { "type": "influxdb" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "g",
+          "custom": { "lineWidth": 2, "fillOpacity": 5, "spanNulls": false }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT time, peak_x, peak_y, peak_z FROM vibration_features WHERE time >= now() - interval '24 hours' ORDER BY time",
+          "refId": "A",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Standard Deviation (X, Y, Z)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "datasource": { "type": "influxdb" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": { "lineWidth": 2, "fillOpacity": 5, "spanNulls": false }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT time, std_x, std_y, std_z FROM vibration_features WHERE time >= now() - interval '24 hours' ORDER BY time",
+          "refId": "A",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Kurtosis (X, Y, Z)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "datasource": { "type": "influxdb" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "custom": { "lineWidth": 2, "fillOpacity": 5, "spanNulls": false }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT time, kurtosis_x, kurtosis_y, kurtosis_z FROM vibration_features WHERE time >= now() - interval '24 hours' ORDER BY time",
+          "refId": "A",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Current Health Score",
+      "type": "gauge",
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 24 },
+      "datasource": { "type": "influxdb" },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "max": 100,
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 30 },
+              { "color": "yellow", "value": 60 },
+              { "color": "green", "value": 85 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT (1.0 - rms / 12.0) * 100.0 AS health_score FROM vibration_features ORDER BY time DESC LIMIT 1",
+          "refId": "A",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Sample Count per Window",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 24 },
+      "datasource": { "type": "influxdb" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 800 },
+              { "color": "green", "value": 950 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT sample_count FROM vibration_features ORDER BY time DESC LIMIT 1",
+          "refId": "A",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Mean Vibration (X, Y, Z)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 24 },
+      "datasource": { "type": "influxdb" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "unit": "g",
+          "custom": { "lineWidth": 2, "fillOpacity": 5, "spanNulls": false }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT time, mean_x, mean_y, mean_z FROM vibration_features WHERE time >= now() - interval '24 hours' ORDER BY time",
+          "refId": "A",
+          "format": "table"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 39
+}

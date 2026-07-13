@@ -1,0 +1,16 @@
+# ML / Anomaly Detection
+scikit-learn
+numpy
+scipy
+pandas
+joblib
+matplotlib
+
+# Reliability Engineering
+reliability
+
+# InfluxDB Cloud
+influxdb-client
+
+# Utilities
+python-dotenv
