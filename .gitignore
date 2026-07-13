@@ -65,3 +65,13 @@ excalidraw.log
 .tokensave/
 .tools/
 .omc/
+
+# ---- tooling/editor (finalize) ----
+.claude/
+.playwright-mcp/
+.impeccable/
+.cursor/
+.idea/
+.vscode/
+.obsidian/
+.claude/settings.local.json
